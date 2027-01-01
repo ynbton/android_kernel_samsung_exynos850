@@ -39,12 +39,12 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y \
+        sudo apt-get install -y --no-install-recommends \
           bc bison build-essential ccache curl flex \
-          g++ gcc git gnupg gperf imagemagick \
+          g++ gcc git gperf \
           libelf-dev libssl-dev libxml2-utils \
-          lzop pngcrush rsync schedtool \
-          squashfs-tools xsltproc zip zlib1g-dev python3 \
+          lzop rsync schedtool \
+          squashfs-tools zip zlib1g-dev python3 \
           zstd cpio kmod lz4 lld \
           gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 
@@ -76,7 +76,17 @@ jobs:
 
     - name: Prepare config
       run: |
-        make O=out ARCH=arm64 exynos850-a13nsxx_defconfig
+        echo "=== PWD ==="
+        pwd
+        echo "=== Config exists? ==="
+        ls -la arch/arm64/configs/exynos850-a13nsxx_defconfig
+        echo "=== Makefile defconfig target? ==="
+        grep -n "defconfig" Makefile | head -10 || echo "No defconfig target in Makefile"
+        echo "=== Copying config ==="
+        mkdir -p out
+        cp arch/arm64/configs/exynos850-a13nsxx_defconfig out/.config
+        echo "=== Running olddefconfig ==="
+        make O=out ARCH=arm64 olddefconfig
 
     - name: Set SELinux default
       run: |
