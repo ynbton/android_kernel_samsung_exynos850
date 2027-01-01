@@ -16,6 +16,8 @@ on:
 
 env:
   KERNEL_NAME: Neutron-A13
+  REPO_URL: https://github.com/ynbton/android_kernel_samsung_exynos850.git
+  REPO_BRANCH: lineage-24.0
 
 jobs:
   build:
@@ -23,9 +25,14 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 1
+      run: |
+        cd "$GITHUB_WORKSPACE"
+        rm -rf ./* .git .github 2>/dev/null || true
+        git clone --depth=1 --branch=${{ env.REPO_BRANCH }} ${{ env.REPO_URL }} .
+        echo "=== Config check ==="
+        ls -la arch/arm64/configs/exynos850-a13nsxx_defconfig
+        echo "=== Workflow check ==="
+        ls -la .github/workflows/
 
     - name: Maximize build space
       uses: easimon/maximize-build-space@master
